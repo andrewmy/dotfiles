@@ -1,0 +1,25 @@
+{
+  "mcpServers": {
+    "wick": {
+      "command": "/opt/homebrew/bin/wick",
+      "args": ["serve", "--mcp"]
+    },
+    "context7": {
+      "command": "npx",
+      "args": ["-y", "@upstash/context7-mcp"]
+    },
+    "gitnexus": {
+      "command": "/opt/homebrew/bin/gitnexus",
+      "args": ["mcp"]
+    },
+    "serena": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/oraios/serena",
+        "serena",
+        "start-mcp-server"
+      ]
+    }
+  }
+}

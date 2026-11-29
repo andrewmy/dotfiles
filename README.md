@@ -72,6 +72,9 @@ These files are expected to be created manually on each machine:
   - OpenCode provider credentials; the tracked `home/.config/opencode/opencode.json` stays key-free
   - Fill it with `/connect` in the OpenCode app (pick the provider, paste the key)
 
+- `~/.gemini/config/config.json`
+  - Antigravity machine-local state (remote control hostname, sidecar IDs, permission grants; rewritten atomically at mode `0600`)
+
 - `~/.ssh/`, `~/.aws/`, `~/.kube/`, etc.
 
 
@@ -98,6 +101,11 @@ These files are expected to be created manually on each machine:
 ./bin/gh-extensions upgrade
 ./bin/gh-extensions sync
 
+./bin/agy-plugins update
+./bin/agy-plugins install
+./bin/agy-plugins upgrade
+./bin/agy-plugins sync
+
 ./bin/agent-skills update
 ./bin/agent-skills install
 ./bin/agent-skills upgrade
@@ -108,10 +116,11 @@ These helpers use the same basic shape:
 
 - `update` overwrites the tracked manifest from the current machine
 - `install` is add-only and installs anything missing from the manifest
-- `sync` is strict and uninstalls anything not listed in the manifest, except `agent-skills`, where global skills are only restored/upgraded
+- `sync` is strict and uninstalls anything not listed in the manifest, except `agent-skills`, where global skills are only restored/upgraded (and `agy-plugins`, which only reconciles git-backed plugins)
 
 `gh-extensions` also has `upgrade`, which runs `gh extension upgrade --all`.
+`agy-plugins` tracks git-backed Antigravity plugins in `packages/agy-plugins.txt` (applied only on the `abacus` profile, along with `~/.gemini/config/` symlinks), and `upgrade` runs `git pull --ff-only` on each installed git plugin.
 `agent-skills` tracks the skills CLI global lock at `home/.agents/.skill-lock.json` and links it to `~/.agents/.skill-lock.json`.
 
-`./bin/bootstrap` runs the add-only `install` step automatically for all helpers, then upgrades installed GitHub CLI extensions and agent skills.
+`./bin/bootstrap` runs the add-only `install` step automatically for all active helpers, then upgrades installed GitHub CLI extensions, Antigravity plugins (`abacus` profile only), and agent skills.
 `update` stays manual so one machine does not silently rewrite the shared manifest.

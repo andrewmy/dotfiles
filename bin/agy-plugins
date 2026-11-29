@@ -1,0 +1,219 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+DOTFILES_BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=common.sh
+source "$DOTFILES_BIN_DIR/common.sh"
+
+MANIFEST_PATH="$DOTFILES_ROOT/packages/agy-plugins.txt"
+
+usage() {
+  cat <<'EOF'
+Usage: ./bin/agy-plugins <update|install|upgrade|sync>
+
+  update   Overwrite the tracked manifest from currently installed git plugins
+  install  Install plugins missing from the tracked manifest
+  upgrade  Pull latest changes for installed git-backed plugins
+  sync     Reconcile installed git-backed plugins with the tracked manifest
+EOF
+}
+
+agy_available() {
+  command -v agy >/dev/null 2>&1 && command -v node >/dev/null 2>&1
+}
+
+require_agy() {
+  if ! agy_available; then
+    echo "agy and node are required."
+    exit 1
+  fi
+}
+
+skip_without_agy() {
+  local label="$1"
+
+  if agy_available; then
+    return 1
+  fi
+
+  echo "Skipping $label: agy or node is not in PATH."
+  return 0
+}
+
+require_manifest() {
+  if [[ ! -f "$MANIFEST_PATH" ]]; then
+    echo "Missing manifest: $MANIFEST_PATH"
+    exit 1
+  fi
+}
+
+skip_without_manifest() {
+  local label="$1"
+
+  if [[ -f "$MANIFEST_PATH" ]]; then
+    return 1
+  fi
+
+  echo "Skipping $label: no manifest at $MANIFEST_PATH."
+  return 0
+}
+
+# Prints "<name>\t<normalized_origin_url>\t<path>" for each git-backed plugin.
+# Pass "--warn" to warn on stderr about non-git plugins.
+installed_plugin_records() {
+  local warn_non_git="${1:-}"
+
+  agy plugin list --json 2>/dev/null \
+    | node -e '
+        const { execFileSync } = require("child_process");
+        const fs = require("fs");
+        const path = require("path");
+
+        const warnNonGit = process.argv[1] === "--warn";
+        const raw = fs.readFileSync(0, "utf8").trim();
+        if (!raw) process.exit(0);
+
+        const plugins = JSON.parse(raw);
+        if (!Array.isArray(plugins)) process.exit(0);
+
+        const normalize = (url) => url.trim().replace(/\/+$/, "").replace(/\.git$/, "");
+        const records = [];
+
+        for (const plugin of plugins) {
+          if (!plugin || !plugin.name || !plugin.path) continue;
+          if (!fs.existsSync(path.join(plugin.path, ".git"))) {
+            if (warnNonGit) {
+              process.stderr.write(`Skipping non-git plugin "${plugin.name}" (manage separately).\n`);
+            }
+            continue;
+          }
+
+          try {
+            const origin = execFileSync("git", ["-C", plugin.path, "remote", "get-url", "origin"], {
+              encoding: "utf8",
+              stdio: ["ignore", "pipe", "ignore"],
+            });
+            const normalized = normalize(origin);
+            if (normalized) {
+              records.push([plugin.name, normalized, plugin.path]);
+            }
+          } catch {
+            if (warnNonGit) {
+              process.stderr.write(`Skipping plugin "${plugin.name}" without git origin remote.\n`);
+            }
+          }
+        }
+
+        records.sort((a, b) => a[1].localeCompare(b[1]));
+        for (const record of records) {
+          process.stdout.write(`${record.join("\t")}\n`);
+        }
+      ' -- "$warn_non_git"
+}
+
+installed_plugin_urls() {
+  installed_plugin_records "${1:-}" | awk -F '\t' '{print $2}' | LC_ALL=C sort -u
+}
+
+manifest_plugins() {
+  if [[ ! -f "$MANIFEST_PATH" ]]; then
+    return 0
+  fi
+
+  sed -e 's/[[:space:]]*$//' \
+      -e '/^[[:space:]]*#/d' \
+      -e '/^[[:space:]]*$/d' \
+      -e 's|/*$||' \
+      -e 's/\.git$//' "$MANIFEST_PATH" | LC_ALL=C sort -u
+}
+
+update_manifest() {
+  require_agy
+
+  local temp_file
+  temp_file="$(mktemp "${TMPDIR:-/tmp}/dotfiles-agy-plugins.XXXXXX")"
+  installed_plugin_urls --warn > "$temp_file"
+  mv "$temp_file" "$MANIFEST_PATH"
+  echo "Updated $MANIFEST_PATH"
+}
+
+install_from_manifest() {
+  if skip_without_agy "Antigravity plugins"; then
+    return 0
+  fi
+
+  if skip_without_manifest "Antigravity plugins"; then
+    return 0
+  fi
+
+  local missing
+  missing="$(comm -23 <(manifest_plugins) <(installed_plugin_urls))"
+
+  if [[ -z "$missing" ]]; then
+    echo "All Antigravity plugins already installed."
+  else
+    while IFS= read -r plugin; do
+      [[ -n "$plugin" ]] || continue
+      echo "Installing $plugin"
+      agy plugin install "$plugin"
+    done <<< "$missing"
+  fi
+}
+
+upgrade_plugins() {
+  if skip_without_agy "Antigravity plugin upgrades"; then
+    return 0
+  fi
+
+  local records
+  records="$(installed_plugin_records)"
+
+  if [[ -z "$records" ]]; then
+    echo "No git-backed Antigravity plugins installed."
+    return 0
+  fi
+
+  while IFS=$'\t' read -r name url plugin_path; do
+    [[ -n "$plugin_path" ]] || continue
+    echo "Upgrading $name ($url)"
+    git -C "$plugin_path" pull --ff-only
+  done <<< "$records"
+}
+
+sync_to_manifest() {
+  require_agy
+  require_manifest
+
+  install_from_manifest
+
+  local records
+  records="$(installed_plugin_records)"
+
+  while IFS= read -r extra_url; do
+    [[ -n "$extra_url" ]] || continue
+    local plugin_name
+    plugin_name="$(awk -F '\t' -v target="$extra_url" '$2 == target {print $1; exit}' <<< "$records")"
+    [[ -n "$plugin_name" ]] || continue
+    echo "Uninstalling $plugin_name ($extra_url)"
+    agy plugin uninstall "$plugin_name"
+  done < <(comm -13 <(manifest_plugins) <(awk -F '\t' '{print $2}' <<< "$records" | LC_ALL=C sort -u))
+}
+
+case "${1:-}" in
+  update)
+    update_manifest
+    ;;
+  install)
+    install_from_manifest
+    ;;
+  upgrade)
+    upgrade_plugins
+    ;;
+  sync)
+    sync_to_manifest
+    ;;
+  *)
+    usage
+    exit 1
+    ;;
+esac

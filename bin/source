@@ -59,6 +59,11 @@ if command -v gh >/dev/null 2>&1; then
   echo "  ./bin/gh-extensions update"
 fi
 
+if [[ "$MACHINE_PROFILE" == "abacus" ]] && command -v agy >/dev/null 2>&1 && command -v node >/dev/null 2>&1; then
+  echo "If this machine should define the shared Antigravity plugins, run:"
+  echo "  ./bin/agy-plugins update"
+fi
+
 if command -v npx >/dev/null 2>&1 && command -v node >/dev/null 2>&1; then
   echo "If this machine should define the shared agent skills, run:"
   echo "  ./bin/agent-skills update"

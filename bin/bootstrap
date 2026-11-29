@@ -153,4 +153,8 @@ command -v tldr >/dev/null 2>&1 && tldr --update || true
 "$DOTFILES_BIN_DIR/npm-globals" install
 "$DOTFILES_BIN_DIR/gh-extensions" install
 "$DOTFILES_BIN_DIR/gh-extensions" upgrade
+if [[ "$MACHINE_PROFILE" == "abacus" ]]; then
+  "$DOTFILES_BIN_DIR/agy-plugins" install
+  "$DOTFILES_BIN_DIR/agy-plugins" upgrade
+fi
 bootstrap_agent_skills

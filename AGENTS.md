@@ -6,10 +6,10 @@ Inspect only relevant paths first:
 - shell/git/signing: `home/.zsh*`, `home/.gitconfig`, `home/.config/git/`, `app-config/1password/`
 - Neovim: `home/.config/nvim/`
 - VS Code Insiders: `app-config/vscode-insiders/`, `bin/vscode-insiders-extensions`
-- shared tools: `packages/*.txt`, `bin/npm-globals`, `bin/gh-extensions`, `bin/agent-skills`, `home/.agents/.skill-lock.json`
+- shared tools: `packages/*.txt`, `bin/npm-globals`, `bin/gh-extensions`, `bin/agy-plugins`, `bin/agent-skills`, `home/.agents/.skill-lock.json`
 - Ghostty: `app-config/ghostty/config`
 - Neru: `home/.config/neru/config.toml`
-- agent config: `home/.agents/`, `home/.claude/`, `home/.config/opencode/`
+- agent config: `home/.agents/`, `home/.claude/`, `home/.config/opencode/`, `home/.gemini/` (`abacus` profile only)
 
 Invariants:
 

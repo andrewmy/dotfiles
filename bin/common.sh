@@ -103,6 +103,10 @@ link_all() {
     if [[ -f "$APP_CONFIG_ROOT/1password/agent.$MACHINE_PROFILE.toml" ]]; then
       "$L" "$APP_CONFIG_ROOT/1password/agent.$MACHINE_PROFILE.toml" "$HOME/.config/1Password/ssh/agent.toml"
     fi
+    if [[ "$MACHINE_PROFILE" == "abacus" ]]; then
+      "$L" "$DOTFILES_ROOT/home/.agents/AGENTS.md" "$HOME/.gemini/config/AGENTS.md"
+      "$L" "$DOTFILES_ROOT/home/.gemini/config/mcp_config.json" "$HOME/.gemini/config/mcp_config.json"
+    fi
   fi
 
   "$L" "$APP_CONFIG_ROOT/ghostty/config" "$DOTFILES_GHOSTTY_CONFIG_PATH"
