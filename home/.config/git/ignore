@@ -8,4 +8,5 @@
 CLAUDE.local.md
 .opencode/
 .superpowers/
+.pnpm-store/
 
