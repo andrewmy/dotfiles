@@ -80,8 +80,6 @@ cask "beeper"
 cask "brave-browser@nightly"
 # Blocks keyboard, mouse, and trackpad input while cleaning
 cask "cleanupbuddy"
-# Voice and text chat platform
-cask "discord"
 # GIT client
 cask "fork"
 # Mouse utility to add gesture functions and smooth scrolling to 3rd party mice

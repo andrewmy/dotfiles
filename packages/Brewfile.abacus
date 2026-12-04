@@ -1,20 +1,46 @@
 tap "krishkrosh/apps", trusted: true
 tap "ddalcu/mlx-serve", "https://github.com/ddalcu/mlx-serve", trusted: true
+tap "lexiforest/tap", trusted: true
+tap "openai/tools", trusted: true
 
 # Exclude development dependencies from Time Machine backups
 brew "asimov", restart_service: :changed
+# Tool for exploring each layer in a docker image
+brew "dive"
 brew "exiftool"
 brew "ffmpeg-full"
+# Free lossless audio codec
+brew "flac"
+# Handy way to save and run project-specific commands
+brew "just"
 brew "libheif"
+# Library for reading RAW files from digital photo cameras
+brew "libraw"
 brew "macmon"
 brew "mole"
+# General-purpose scripting language
+brew "php"
+# Terminal UI showing which processes are using TCP and UDP ports
+brew "portop"
 # Faster markdownlint
 brew "rumdl"
+# High-performance secrets scanner
+brew "titus"
+# Feature-rich command-line audio/video downloader
+brew "yt-dlp"
+# Curl build that impersonates browser TLS/HTTP fingerprints
+brew "lexiforest/tap/curl-impersonate"
+# Run macOS and Linux VMs on Apple Hardware
+brew "openai/tools/tart"
 
 # Standalone ad blocker
 cask "adguard"
 # Privacy-focused VPN client
 cask "adguard-vpn"
+# Agent orchestration platform
+cask "antigravity"
+# Terminal interface for Antigravity agents
+cask "antigravity-cli"
 # Scriptable scratchpad for developers
 cask "boop"
 # OpenAI's desktop app, including the Codex experience
@@ -25,6 +51,10 @@ cask "chrome-remote-desktop-host"
 cask "codex"
 # Menu bar app for monitoring Codex usage
 cask "codexbar"
+# Audio player
+cask "cog-app"
+# Native LLM server with OpenAI and Anthropic compatible APIs
+cask "ddalcu/mlx-serve/mlx-serve"
 # Disk usage utility
 cask "grandperspective"
 # Cloud file synchronization client
@@ -33,13 +63,20 @@ cask "dropbox"
 cask "flixtools"
 # Garmin device management and updates
 cask "garmin-express"
+# Tool to run Windows games
+cask "highball"
 # Free and open-source media player
 cask "iina"
 # Screen recorder and capture tool
 cask "kap"
 # Local-network file transfer tool
 cask "localsend"
-cask "mlx-core"
+# Open-source firewall to block unknown outgoing connections
+cask "lulu"
+# Media streaming client for Jellyfin and Emby
+cask "moonfin"
+# GameStream client
+cask "moonlight"
 # Calculator and converter application
 cask "numi"
 # Knowledge base and Markdown editor
@@ -48,12 +85,20 @@ cask "obsidian"
 cask "ocenaudio"
 # Microsoft cloud file synchronization client
 cask "onedrive"
+# AI coding agent desktop client
+cask "opencode-desktop"
 # PHP IDE by JetBrains
 cask "phpstorm"
+# Music streaming service
+cask "spotify"
 # Menubar power stats
 cask "stats"
 # Game platform
 cask "steam"
+# Application for inspecting installer packages
+cask "suspicious-package"
+# Native Discord client
+cask "swiftcord"
 # Mesh VPN based on WireGuard
 cask "tailscale-app"
 # Messaging app with a focus on speed and security
