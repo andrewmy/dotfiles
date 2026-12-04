@@ -80,8 +80,6 @@ cask "beeper"
 cask "brave-browser@nightly"
 # Blocks keyboard, mouse, and trackpad input while cleaning
 cask "cleanupbuddy"
-# Ghostty-based terminal manager for running coding agents in parallel
-cask "cmux"
 # Voice and text chat platform
 cask "discord"
 # GIT client
@@ -92,6 +90,8 @@ cask "mac-mouse-fix"
 cask "orbstack"
 # Control your tools with a few keystrokes
 cask "raycast"
+# Terminal multiplexer with persistent sessions
+cask "rex-app"
 # Ruby on Rails IDE
 cask "rubymine"
 # Team communication and collaboration software
