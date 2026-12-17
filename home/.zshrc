@@ -24,19 +24,23 @@ unset p10k_theme p10k_theme_candidates
 
 typeset -U path PATH
 path=("$HOME/.local/bin" $path)
-for _p in \
-    "$HOME/Miniforge3/bin" \
-    "$HOME/.antigravity/antigravity/bin" \
-    "$HOME/.yarn/bin" \
-    "$HOME/.config/yarn/global/node_modules/.bin" \
-    "$HOME/.composer/vendor/bin" \
-    /opt/homebrew/opt/postgresql@17/bin \
-    "$HOME/.hoop/bin" \
-    "$HOME/.lmstudio/bin"; do
+# Added only where they exist; later entries win. `path_check` shows the missing ones.
+optional_paths=(
+    "$HOME/Miniforge3/bin"
+    "$HOME/.antigravity/antigravity/bin"
+    "$HOME/.yarn/bin"
+    "$HOME/.config/yarn/global/node_modules/.bin"
+    "$HOME/.composer/vendor/bin"
+    /opt/homebrew/opt/postgresql@17/bin
+    "$HOME/.hoop/bin"
+    "$HOME/.lmstudio/bin"
+)
+for _p in $optional_paths; do
     [[ -d $_p ]] && path=($_p $path)
 done
 unset _p
 export PATH
+
 # in a .zshrc.local file:
 # path=("$HOME/some/bin" $path)
 
