@@ -30,6 +30,8 @@ for _p in \
     "$HOME/.yarn/bin" \
     "$HOME/.config/yarn/global/node_modules/.bin" \
     "$HOME/.composer/vendor/bin" \
+    /opt/homebrew/opt/postgresql@17/bin \
+    "$HOME/.hoop/bin" \
     "$HOME/.lmstudio/bin"; do
     [[ -d $_p ]] && path=($_p $path)
 done
@@ -110,7 +112,5 @@ export WICK_TELEMETRY=0
 export RTK_TELEMETRY_DISABLED=1
 
 [[ -f ~/.zshrc.local ]] && source ~/.zshrc.local
-
-export PATH="$PATH:$HOME/.lmstudio/bin"
 
 eval "$(fnm env --use-on-cd)"
