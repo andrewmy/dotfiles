@@ -32,6 +32,17 @@ resolve_machine() {
   fi
 }
 
+# Sets BREWFILES to the shared Brewfile plus this machine's profile Brewfile, if any.
+# Caller must have run resolve_target, resolve_machine.
+resolve_brewfiles() {
+  BREWFILES=("$DOTFILES_ROOT/packages/Brewfile")
+  if [[ -n "$MACHINE_PROFILE" && -f "$DOTFILES_ROOT/packages/Brewfile.$MACHINE_PROFILE" ]]; then
+    BREWFILES+=("$DOTFILES_ROOT/packages/Brewfile.$MACHINE_PROFILE")
+  else
+    echo "No Homebrew profile for '${MACHINE:-unknown}' — using shared packages only."
+  fi
+}
+
 report_unmanaged_brew_packages() {
   local unmanaged_formulae unmanaged_casks
 

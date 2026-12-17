@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Show differences between installed Homebrew packages and this machine's Brewfiles.
+# Read-only. Exits non-zero when a Brewfile package is not installed.
+set -euo pipefail
+
+DOTFILES_BIN_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=common.sh
+source "$DOTFILES_BIN_DIR/common.sh"
+
+if ! command -v brew >/dev/null 2>&1; then
+  echo "brew is not in PATH."
+  exit 1
+fi
+
+export HOMEBREW_NO_AUTO_UPDATE=1
+
+resolve_target
+resolve_machine
+resolve_brewfiles
+
+report_unmanaged_brew_packages "${BREWFILES[@]}"
+cat "${BREWFILES[@]}" | brew bundle check --verbose --no-upgrade --file=-

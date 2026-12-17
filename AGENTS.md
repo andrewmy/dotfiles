@@ -2,7 +2,7 @@
 
 Inspect only relevant paths first:
 
-- bootstrap/setup: `bin/bootstrap`, `bin/common.sh`, `bin/linux.sh`, `packages/Brewfile`, `README.md`
+- bootstrap/setup: `bin/bootstrap`, `bin/common.sh`, `bin/linux.sh`, `bin/brew-diff`, `packages/Brewfile`, `README.md`
 - shell/git/signing: `home/.zsh*`, `home/.gitconfig`, `home/.config/git/`, `app-config/1password/`
 - Neovim: `home/.config/nvim/`
 - VS Code Insiders: `app-config/vscode-insiders/`, `bin/vscode-insiders-extensions`

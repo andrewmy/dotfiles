@@ -8,7 +8,6 @@ source "$DOTFILES_BIN_DIR/common.sh"
 bootstrap_packages() {
   if [[ "$DOTFILES_TARGET" == "darwin" ]]; then
     local brewfile
-    local brewfiles=("$DOTFILES_ROOT/packages/Brewfile")
 
     if ! xcode-select -p >/dev/null 2>&1; then
       xcode-select --install
@@ -21,16 +20,12 @@ bootstrap_packages() {
     fi
 
     eval "$(/opt/homebrew/bin/brew shellenv || /usr/local/bin/brew shellenv)"
-    if [[ -n "$MACHINE_PROFILE" && -f "$DOTFILES_ROOT/packages/Brewfile.$MACHINE_PROFILE" ]]; then
-      brewfiles+=("$DOTFILES_ROOT/packages/Brewfile.$MACHINE_PROFILE")
-    else
-      echo "No Homebrew profile for '${MACHINE:-unknown}' — installing shared packages only."
-    fi
-    for brewfile in "${brewfiles[@]}"; do
+    resolve_brewfiles
+    for brewfile in "${BREWFILES[@]}"; do
       brew bundle --file="$brewfile"
     done
     brew upgrade
-    report_unmanaged_brew_packages "${brewfiles[@]}"
+    report_unmanaged_brew_packages "${BREWFILES[@]}"
   else
     echo "Skipping Homebrew package bootstrap for linux."
   fi

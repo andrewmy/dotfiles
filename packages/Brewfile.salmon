@@ -1,3 +1,9 @@
+tap "hoophq/brew", trusted: true
+
+# Official Amazon AWS command-line interface
+brew "awscli"
+# Access gateway for databases and servers
+brew "hoophq/brew/hoop"
 # Anthropic's desktop chat app
 cask "claude"
 # Anthropic's terminal coding agent

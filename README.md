@@ -35,6 +35,7 @@ On macOS, `LocalHostName` selects one profile for Homebrew, Git identity, and th
 Bootstrap runs the shared `packages/Brewfile`, then `packages/Brewfile.<profile>`
 when present. Git and 1Password profile files are linked independently when present.
 Machines without a profile Brewfile install shared packages only.
+Run `./bin/brew-diff` to list installed packages missing from those Brewfiles, and the reverse.
 
 Suanpan temporarily follows Abacus; remove its mapping when Suanpan is retired.
 On Linux, it installs some core tools with `apt` (including `build-essential`), installs Neovim and eza from upstream binaries, installs Powerlevel10k manually, and manages symlinks.
