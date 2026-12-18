@@ -1,0 +1,93 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+target="${1:-..}"
+if [ ! -d "$target" ]; then
+  printf 'check-repos: target is not a directory: %s\n' "$target" >&2
+  exit 1
+fi
+
+names=(REPO)
+states=(STATE)
+counts=(LOCAL)
+remote_columns=("FETCH REMOTES")
+name_width=4
+state_width=5
+count_width=5
+
+for dir in "${target%/}"/*/; do
+  [ -d "$dir" ] || continue
+  name="${dir%/}"
+  name="${name##*/}"
+
+  state=""
+  local_only="—"
+  remote_info="—"
+  if top="$(git -C "$dir" rev-parse --show-toplevel 2>/dev/null)" &&
+    [ "$top" = "$(cd "$dir" && pwd -P)" ]; then
+    if status="$(git -C "$dir" status --porcelain --untracked-files=normal 2>/dev/null)"; then
+      if [ -n "$status" ]; then
+        state="untracked-only"
+        while IFS= read -r entry; do
+          case "$entry" in
+            '?? '*) ;;
+            *) state="dirty"; break ;;
+          esac
+        done <<< "$status"
+      fi
+    else
+      state="status-error"
+    fi
+  elif [ "$(git -C "$dir" rev-parse --is-bare-repository 2>/dev/null)" = true ]; then
+    state="bare"
+  else
+    state="non-git"
+  fi
+
+  if [ "$state" != "non-git" ]; then
+    if git -C "$dir" rev-parse --verify HEAD >/dev/null 2>&1; then
+      local_only="$(git -C "$dir" rev-list --count HEAD --branches --not --remotes 2>/dev/null)" ||
+        local_only="error"
+    else
+      state="${state:+$state, }no-commits"
+    fi
+
+    remote_info=""
+    if remotes="$(git -C "$dir" remote 2>/dev/null)"; then
+      if [ -n "$remotes" ]; then
+        while IFS= read -r remote; do
+          url="$(git -C "$dir" remote get-url -- "$remote" 2>/dev/null)" || url="url-error"
+          remote_info="${remote_info:+$remote_info, }$remote=$url"
+        done <<< "$remotes"
+      fi
+    else
+      remote_info="remote-error"
+    fi
+  fi
+
+  state="${state:-clean}"
+  names+=("$name")
+  states+=("$state")
+  counts+=("$local_only")
+  remote_columns+=("${remote_info:-none}")
+  if [ "${#name}" -gt "$name_width" ]; then name_width="${#name}"; fi
+  if [ "${#state}" -gt "$state_width" ]; then state_width="${#state}"; fi
+  if [ "${#local_only}" -gt "$count_width" ]; then count_width="${#local_only}"; fi
+done
+
+[ "${#names[@]}" -gt 1 ] || exit 0
+printf 'LOCAL = commits absent from cached remote refs\n\n'
+{
+  printf '0\n'
+  for ((i = 1; i < ${#names[@]}; i++)); do
+    printf '%s\t%s\n' "${states[i]}" "$i"
+  done | sort -t $'\t' -k1,1 -k2,2n | cut -f2
+} | while IFS= read -r i; do
+  name="${names[i]}"
+  state="${states[i]}"
+  local_only="${counts[i]}"
+  printf '%s%*s  %s%*s  %*s%s  %s\n' \
+    "$name" "$((name_width - ${#name}))" '' \
+    "$state" "$((state_width - ${#state}))" '' \
+    "$((count_width - ${#local_only}))" '' "$local_only" "${remote_columns[i]}"
+done
