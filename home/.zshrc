@@ -34,6 +34,7 @@ optional_paths=(
     /opt/homebrew/opt/postgresql@17/bin
     "$HOME/.hoop/bin"
     "$HOME/.lmstudio/bin"
+    "$HOME/.darkbloom/bin"
 )
 for _p in $optional_paths; do
     [[ -d $_p ]] && path=($_p $path)
